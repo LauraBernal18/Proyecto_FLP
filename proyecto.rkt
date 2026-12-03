@@ -186,9 +186,14 @@
     (bin-primitive ("<") less-prim)
     (bin-primitive (">=") greater-eq-prim)
     (bin-primitive ("<=") less-eq-prim)
- 
+    (bin-primitive ("<>") not-equal-prim)
+    (bin-primitive ("mod") mod-prim)
+    (bin-primitive ("and") and-prim)
+    (bin-primitive ("or") or-prim)
+
   ; primitivas generales
     (primitive ("print") print-prim)
+    (primitive ("not") not-prim)
     (primitive ("solve") solve-prim)
  
   ; primitivas de cadenas
@@ -517,6 +522,7 @@
                        (for-each (lambda (x) (display (show-value x))) args)
                        (newline)
                        1))
+      (not-prim () (not (true-value? (car args))))
       ; -- listas y vectores
       (list?-prim () (list? (car args)))
       (empty?-prim () (null? (car args)))
@@ -716,7 +722,20 @@
       (greater-prim () (> arg1 arg2))
       (less-prim () (< arg1 arg2))
       (greater-eq-prim () (>= arg1 arg2))
-      (less-eq-prim () (<= arg1 arg2)))))
+      (less-eq-prim () (<= arg1 arg2))
+      (not-equal-prim () (not (equal-values? arg1 arg2)))
+      (mod-prim () (modulo-valores arg1 arg2))
+      (and-prim () (and (true-value? arg1) (true-value? arg2)))
+      (or-prim () (or (true-value? arg1) (true-value? arg2))))))
+
+;modulo-valores: <number> <number> -> number
+;residuo de la division; con enteros usa modulo y con flotantes a - b * piso(a / b)
+(define modulo-valores
+  (lambda (a b)
+    (cond
+      ((= b 0) (eopl:error 'mod "No se puede calcular el modulo con divisor 0"))
+      ((and (integer? a) (exact? a) (integer? b) (exact? b)) (modulo a b))
+      (else (- a (* b (floor (/ a b))))))))
 
 ;equal-values?: <valor> <valor> -> boolean
 ; los números se comparan por valor (=), los demás con equal?
